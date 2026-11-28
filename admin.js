@@ -8,13 +8,16 @@ const inventoryMessage = document.querySelector("#inventory-message");
 const adminProducts = document.querySelector("#admin-products");
 const movementList = document.querySelector("#movement-list");
 const sizeStockGrid = document.querySelector("#size-stock-grid");
-const sizes = ["S", "M", "L", "XL", "XXL", "XXXL"];
+const adultSizes = ["S", "M", "L", "XL", "XXL", "XXXL"];
+const childrenSizes = ["4", "6", "8", "10", "12", "14", "16"];
+const childrenCategories = new Set(["ninos", "ninas", "unisex_ninos"]);
 const categoryNames = {
 	mujer: "Mujer",
 	hombre: "Hombre",
 	ninos: "Niños",
 	ninas: "Niñas",
-	unisex: "Unisex",
+	unisex_ninos: "Unisex niños",
+	unisex_adultos: "Unisex adultos",
 };
 
 async function request(url, options = {}) {
@@ -35,22 +38,32 @@ function showDashboard(authenticated) {
 	}
 }
 
-function buildSizeInputs() {
-	sizes.forEach((size) => {
+function selectedSizes() {
+	return new Map([...productForm.querySelectorAll("[data-size-enabled]:checked")].map((checkbox) => [
+		checkbox.value,
+		Number(productForm.querySelector(`[data-size-stock="${checkbox.value}"]`).value),
+	]));
+}
+
+function buildSizeInputs(category, variants = null) {
+	const categorySizes = childrenCategories.has(category) ? childrenSizes : adultSizes;
+	const preservedSizes = variants ? [...variants.keys()].filter((size) => !categorySizes.includes(size)) : [];
+	sizeStockGrid.replaceChildren();
+	[...categorySizes, ...preservedSizes].forEach((size) => {
 		const row = document.createElement("label");
 		row.className = "size-stock-row";
 		const checkbox = document.createElement("input");
 		checkbox.type = "checkbox";
 		checkbox.value = size;
 		checkbox.dataset.sizeEnabled = "";
-		checkbox.checked = true;
+		checkbox.checked = variants ? variants.has(size) : true;
 		const name = document.createElement("span");
 		name.textContent = size;
 		const stock = document.createElement("input");
 		stock.type = "number";
 		stock.min = "0";
 		stock.max = "10000";
-		stock.value = "0";
+		stock.value = variants?.get(size) ?? 0;
 		stock.disabled = !checkbox.checked;
 		stock.dataset.sizeStock = size;
 		stock.setAttribute("aria-label", `Stock inicial talle ${size}`);
@@ -67,13 +80,7 @@ function resetForm() {
 	productForm.elements.productId.value = "";
 	productForm.elements.imageUrl.required = true;
 	productForm.elements.imageUrl.value = "";
-	productForm.querySelectorAll("[data-size-enabled]").forEach((checkbox) => {
-		checkbox.checked = true;
-	});
-	productForm.querySelectorAll("[data-size-stock]").forEach((input) => {
-		input.value = "0";
-		input.disabled = false;
-	});
+	buildSizeInputs(productForm.elements.category.value);
 	document.querySelector("#product-form-title").textContent = "Agregar producto";
 	document.querySelector("#save-product").textContent = "Crear producto";
 	document.querySelector("#cancel-edit").hidden = true;
@@ -91,13 +98,7 @@ function editProduct(product) {
 	productForm.elements.imageUrl.value = "";
 
 	const variantMap = new Map(product.variants.map((variant) => [variant.size, variant.stock]));
-	productForm.querySelectorAll("[data-size-enabled]").forEach((checkbox) => {
-		const hasVariant = variantMap.has(checkbox.value);
-		checkbox.checked = hasVariant;
-		const stockInput = productForm.querySelector(`[data-size-stock="${checkbox.value}"]`);
-		stockInput.value = variantMap.get(checkbox.value) ?? 0;
-		stockInput.disabled = true;
-	});
+	buildSizeInputs(product.category, variantMap);
 	document.querySelector("#product-form-title").textContent = "Editar producto";
 	document.querySelector("#save-product").textContent = "Guardar cambios";
 	document.querySelector("#cancel-edit").hidden = false;
@@ -249,7 +250,7 @@ function renderProduct(product) {
 
 async function loadProducts() {
 	try {
-		const { products } = await request("/api/admin/products");
+		const { products } = await request("/api/admin/products", { cache: "no-store" });
 		adminProducts.replaceChildren();
 		if (products.length === 0) {
 			addText(adminProducts, "p", "admin-muted", "Todavía no hay productos.");
@@ -285,7 +286,11 @@ async function loadMovements() {
 	}
 }
 
-buildSizeInputs();
+buildSizeInputs(productForm.elements.category.value);
+productForm.elements.category.addEventListener("change", () => {
+	const variants = productForm.elements.productId.value ? selectedSizes() : null;
+	buildSizeInputs(productForm.elements.category.value, variants);
+});
 
 loginForm.addEventListener("submit", async (event) => {
 	event.preventDefault();
@@ -326,10 +331,10 @@ productForm.addEventListener("submit", async (event) => {
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(productData),
 		});
-		productMessage.textContent = productId ? "Producto actualizado." : "Producto creado.";
 		resetForm();
 		await loadProducts();
 		await loadMovements();
+		productMessage.textContent = productId ? "Producto actualizado." : "Producto creado.";
 	} catch (error) {
 		productMessage.textContent = error.message;
 	}

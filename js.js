@@ -9,24 +9,29 @@ const categoryNames = {
 	hombre: "Hombres",
 	ninos: "Niños",
 	ninas: "Niñas",
-	unisex: "Unisex",
+	unisex_ninos: "Unisex niños",
+	unisex_adultos: "Unisex adultos",
 };
 const categoryHeroImages = {
 	mujer: "/assets/mujer-portada.jpg",
 	hombre: "/assets/hombre-portada.jpg",
 	ninos: "/assets/ni%C3%B1o-portada.webp",
 	ninas: "/assets/ni%C3%B1a-portada.jpg",
-	unisex: "/assets/unisex-portada.jpg",
+	unisex_ninos: "/assets/ni%C3%B1o-portada.webp",
+	unisex_adultos: "/assets/unisex-portada.jpg",
 };
 const categoryPaths = {
 	"/mujeres.html": "mujer",
 	"/hombres.html": "hombre",
 	"/ninos.html": "ninos",
 	"/ninas.html": "ninas",
-	"/unisex.html": "unisex",
+	"/unisex.html": "unisex_adultos",
+	"/unisex-adultos.html": "unisex_adultos",
+	"/unisex-ninos.html": "unisex_ninos",
 };
-const supportedSizes = new Set(["S", "M", "L", "XL", "XXL", "XXXL"]);
-const sizeOrder = ["S", "M", "L", "XL", "XXL", "XXXL"];
+const adultSizes = ["S", "M", "L", "XL", "XXL", "XXXL"];
+const childrenSizes = ["4", "6", "8", "10", "12", "14", "16"];
+const supportedSizes = new Set([...adultSizes, ...childrenSizes]);
 
 const womenProductGrid = document.querySelector("#women-product-grid");
 
@@ -37,6 +42,9 @@ if (womenProductGrid) {
 	const sizeFilter = document.querySelector("#catalog-size");
 	const category = new URLSearchParams(window.location.search).get("category") || categoryPaths[window.location.pathname];
 	const categoryName = categoryNames[category];
+	const sizeOrder = ["ninos", "ninas", "unisex_ninos"].includes(category)
+		? [...childrenSizes, ...adultSizes]
+		: [...adultSizes, ...childrenSizes];
 
 	function populateFilter(select, values) {
 		const selectedValue = select.value;

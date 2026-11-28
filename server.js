@@ -109,7 +109,7 @@ database.exec(`
 	CREATE TABLE IF NOT EXISTS products (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		name TEXT NOT NULL,
-		category TEXT NOT NULL CHECK (category IN ('mujer', 'hombre', 'ninos', 'ninas', 'unisex')),
+		category TEXT NOT NULL CHECK (category IN ('mujer', 'hombre', 'ninos', 'ninas', 'unisex_ninos', 'unisex_adultos')),
 		description TEXT NOT NULL DEFAULT '',
 		price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
 		image_path TEXT NOT NULL,
@@ -144,7 +144,7 @@ if (!productColumns.some((column) => column.name === "colors")) {
 }
 
 const productSchema = database.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'products'").get()?.sql || "";
-if (!productSchema.includes("'ninas'") || !productSchema.includes("'unisex'")) {
+if (!productSchema.includes("'unisex_ninos'") || !productSchema.includes("'unisex_adultos'")) {
 	database.pragma("foreign_keys = OFF");
 	try {
 		database.transaction(() => {
@@ -152,7 +152,7 @@ if (!productSchema.includes("'ninas'") || !productSchema.includes("'unisex'")) {
 				CREATE TABLE products_new (
 					id INTEGER PRIMARY KEY AUTOINCREMENT,
 					name TEXT NOT NULL,
-					category TEXT NOT NULL CHECK (category IN ('mujer', 'hombre', 'ninos', 'ninas', 'unisex')),
+					category TEXT NOT NULL CHECK (category IN ('mujer', 'hombre', 'ninos', 'ninas', 'unisex_ninos', 'unisex_adultos')),
 					description TEXT NOT NULL DEFAULT '',
 					price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
 					image_path TEXT NOT NULL,
@@ -164,7 +164,11 @@ if (!productSchema.includes("'ninas'") || !productSchema.includes("'unisex'")) {
 			`);
 			database.exec(`
 				INSERT INTO products_new (id, name, category, description, price_cents, image_path, colors, active, created_at, updated_at)
-				SELECT id, name, CASE category WHEN 'trans' THEN 'unisex' ELSE category END,
+				SELECT id, name, CASE category
+					WHEN 'trans' THEN 'unisex_adultos'
+					WHEN 'unisex' THEN 'unisex_adultos'
+					ELSE category
+				END,
 					description, price_cents, image_path, colors, active, created_at, updated_at
 				FROM products
 			`);
@@ -177,8 +181,14 @@ if (!productSchema.includes("'ninas'") || !productSchema.includes("'unisex'")) {
 }
 database.prepare("DELETE FROM product_variants WHERE size IN ('XS', 'UNICO') AND stock = 0").run();
 database.prepare(`
+	DELETE FROM product_variants
+	WHERE size = 'XXXL' AND stock = 0
+		AND product_id IN (SELECT id FROM products WHERE category IN ('ninos', 'ninas', 'unisex_ninos'))
+`).run();
+database.prepare(`
 	INSERT OR IGNORE INTO product_variants (product_id, size, stock)
 	SELECT id, 'XXXL', 0 FROM products
+	WHERE category NOT IN ('ninos', 'ninas', 'unisex_ninos')
 `).run();
 
 const app = express();
@@ -226,6 +236,8 @@ const pageFiles = {
 	"/ninos.html": "ninos.html",
 	"/ninas.html": "ninas.html",
 	"/unisex.html": "unisex.html",
+	"/unisex-adultos.html": "unisex.html",
+	"/unisex-ninos.html": "unisex.html",
 	"/admin.html": "admin.html",
 	"/admin.css": "admin.css",
 	"/admin.js": "admin.js",
@@ -285,17 +297,24 @@ function verifyPassword(password, encodedHash) {
 	return crypto.timingSafeEqual(actual, expected);
 }
 
-function parseSizes(value) {
+const adultSizes = new Set(["S", "M", "L", "XL", "XXL", "XXXL"]);
+const childrenSizes = new Set(["4", "6", "8", "10", "12", "14", "16"]);
+const childrenCategories = new Set(["ninos", "ninas", "unisex_ninos"]);
+
+function parseSizes(value, category, preservedSizes = []) {
 	let sizes;
 	try {
 		sizes = JSON.parse(value || "[]");
 	} catch {
 		throw new Error("La lista de talles no tiene un formato válido.");
 	}
-	if (!Array.isArray(sizes) || sizes.length === 0 || sizes.length > 12) {
+	if (!Array.isArray(sizes) || sizes.length === 0 || sizes.length > 13) {
 		throw new Error("Indica al menos un talle.");
 	}
-	const allowedSizes = new Set(["S", "M", "L", "XL", "XXL", "XXXL"]);
+	const allowedSizes = new Set([
+		...(childrenCategories.has(category) ? childrenSizes : adultSizes),
+		...preservedSizes,
+	]);
 	const normalized = sizes.map((item) => ({
 		size: String(item.size || "").trim().toUpperCase(),
 		stock: Number(item.stock),
@@ -324,7 +343,7 @@ function validateProduct(fields) {
 		throw new Error("No repitas colores.");
 	}
 	if (!name || name.length > 100) throw new Error("El nombre es obligatorio y no puede superar 100 caracteres.");
-	if (!["mujer", "hombre", "ninos", "ninas", "unisex"].includes(category)) throw new Error("Selecciona una categoría válida.");
+	if (!["mujer", "hombre", "ninos", "ninas", "unisex_ninos", "unisex_adultos"].includes(category)) throw new Error("Selecciona una categoría válida.");
 	if (description.length > 1000) throw new Error("La descripción no puede superar 1000 caracteres.");
 	if (!Number.isSafeInteger(price) || price < 0 || price > 100000000) throw new Error("Ingresa un precio válido en pesos argentinos.");
 	return { name, category, description, priceCents: price * 100, colors: JSON.stringify(colors) };
@@ -360,7 +379,7 @@ function getProducts({ category, includeInactive = false } = {}) {
 	const conditions = [];
 	const parameters = {};
 	if (!includeInactive) conditions.push("p.active = 1");
-	if (category && ["mujer", "hombre", "ninos", "ninas", "unisex"].includes(category)) {
+	if (category && ["mujer", "hombre", "ninos", "ninas", "unisex_ninos", "unisex_adultos"].includes(category)) {
 		conditions.push("p.category = @category");
 		parameters.category = category;
 	}
@@ -399,7 +418,7 @@ function getProducts({ category, includeInactive = false } = {}) {
 }
 
 app.get("/api/products", (request, response) => {
-	if (request.query.category && !["mujer", "hombre", "ninos", "ninas", "unisex"].includes(request.query.category)) {
+	if (request.query.category && !["mujer", "hombre", "ninos", "ninas", "unisex_ninos", "unisex_adultos"].includes(request.query.category)) {
 		return response.status(400).json({ error: "Selecciona una categoría válida." });
 	}
 	response.json({ products: getProducts({ category: request.query.category }) });
@@ -453,7 +472,7 @@ app.get("/api/admin/movements", requireAdmin, (request, response) => {
 app.post("/api/admin/products", requireSameOrigin, requireAdmin, (request, response) => {
 	try {
 		const product = validateProduct(request.body);
-		const sizes = parseSizes(request.body.sizes);
+		const sizes = parseSizes(request.body.sizes, product.category);
 		const imagePath = validateImageUrl(request.body.imageUrl);
 		const createProduct = database.transaction(() => {
 			const result = database.prepare(`
@@ -485,7 +504,8 @@ app.put("/api/admin/products/:id", requireSameOrigin, requireAdmin, (request, re
 		const current = database.prepare("SELECT * FROM products WHERE id = ?").get(id);
 		if (!current) return response.status(404).json({ error: "Producto no encontrado." });
 		const product = validateProduct(request.body);
-		const sizes = parseSizes(request.body.sizes);
+		const existingVariants = database.prepare("SELECT size, stock FROM product_variants WHERE product_id = ?").all(id);
+		const sizes = parseSizes(request.body.sizes, product.category, existingVariants.map((variant) => variant.size));
 		const imagePath = request.body.imageUrl ? validateImageUrl(request.body.imageUrl) : current.image_path;
 		const updateProduct = database.transaction(() => {
 			database.prepare(`
@@ -493,11 +513,21 @@ app.put("/api/admin/products/:id", requireSameOrigin, requireAdmin, (request, re
 					price_cents = @priceCents, image_path = @imagePath, colors = @colors, updated_at = CURRENT_TIMESTAMP
 				WHERE id = @id
 			`).run({ ...product, imagePath, id });
-			const existingVariants = database.prepare("SELECT size, stock FROM product_variants WHERE product_id = ?").all(id);
 			const requestedSizes = new Set(sizes.map((variant) => variant.size));
 			for (const variant of sizes) {
 				const existing = existingVariants.find((item) => item.size === variant.size);
-				if (existing) continue;
+				if (existing) {
+					const delta = variant.stock - existing.stock;
+					if (delta !== 0) {
+						database.prepare("UPDATE product_variants SET stock = ? WHERE product_id = ? AND size = ?")
+							.run(variant.stock, id, variant.size);
+						database.prepare(`
+							INSERT INTO inventory_movements (product_id, size, quantity_delta, reason, note)
+							VALUES (?, ?, ?, 'adjustment', 'Ajuste desde edición del producto')
+						`).run(id, variant.size, delta);
+					}
+					continue;
+				}
 				database.prepare("INSERT INTO product_variants (product_id, size, stock) VALUES (?, ?, ?)").run(id, variant.size, variant.stock);
 				if (variant.stock > 0) {
 					database.prepare(`
