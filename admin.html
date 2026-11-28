@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f7f2">
+    <title>Administración | Los Olivos Indumentaria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+    <script src="admin.js" defer></script>
+</head>
+<body class="admin-page">
+    <div class="announcement-bar">
+        <p>Área privada <span aria-hidden="true">·</span> Los Olivos Indumentaria</p>
+    </div>
+
+    <header class="site-header admin-header">
+        <a class="brand" href="index.html" aria-label="Volver a la tienda">
+            <span class="brand-name">ALE</span>
+            <span class="brand-caption">ADMINISTRACIÓN</span>
+        </a>
+        <a class="main-nav admin-store-link" href="index.html">Ver tienda</a>
+        <button class="admin-logout" id="admin-logout" type="button" hidden>Cerrar sesión</button>
+    </header>
+
+    <main class="admin-main">
+        <section class="admin-login" id="admin-login-panel" aria-labelledby="login-title">
+            <p class="eyebrow section-eyebrow">ACCESO RESTRINGIDO</p>
+            <h1 id="login-title">Administrar la tienda</h1>
+            <p class="admin-muted">Inicia sesión para administrar productos y existencias.</p>
+            <form id="admin-login-form" class="admin-form">
+                <label>Usuario
+                    <input name="username" type="text" autocomplete="username" required>
+                </label>
+                <label>Contraseña
+                    <input name="password" type="password" autocomplete="current-password" required>
+                </label>
+                <button class="admin-primary-button" type="submit">Ingresar</button>
+                <p class="admin-message" id="login-message" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section class="admin-dashboard" id="admin-dashboard" hidden>
+            <div class="admin-page-heading">
+                <div>
+                    <p class="eyebrow section-eyebrow">PANEL DE CONTROL</p>
+                    <h1>Productos e inventario</h1>
+                </div>
+                <p class="admin-muted">Los cambios de stock quedan guardados en el historial.</p>
+            </div>
+
+            <div class="admin-dashboard-grid">
+                <section class="admin-panel" aria-labelledby="product-form-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="eyebrow section-eyebrow">CATÁLOGO</p>
+                            <h2 id="product-form-title">Agregar producto</h2>
+                        </div>
+                    </div>
+                    <form id="product-form" class="admin-form">
+                        <input name="productId" type="hidden">
+                        <label>Nombre
+                            <input name="name" type="text" maxlength="100" required>
+                        </label>
+                        <div class="admin-form-row">
+                            <label>Categoría
+                                <select name="category" required>
+                                    <option value="mujer">Mujer</option>
+                                    <option value="hombre">Hombre</option>
+                                    <option value="ninos">Niños</option>
+                                    <option value="ninas">Niñas</option>
+                                    <option value="unisex">Unisex</option>
+                                </select>
+                            </label>
+                            <label>Precio (ARS)
+                                <input name="priceArs" type="number" min="0" step="1" required>
+                            </label>
+                        </div>
+                        <label>Colores disponibles
+                            <input name="colors" type="text" maxlength="300" placeholder="Negro, Blanco, Azul">
+                            <span class="field-hint">Escribe hasta 8 colores separados por coma.</span>
+                        </label>
+                        <label>Descripción
+                            <textarea name="description" rows="3" maxlength="1000"></textarea>
+                        </label>
+                        <label>Imagen
+                            <input name="imageUrl" type="url" maxlength="2048" placeholder="https://..." required>
+                            <span class="field-hint">Pega el enlace público HTTPS de la imagen (por ejemplo, tu dominio de Cloudflare R2). Al editar, déjalo vacío para conservar la imagen actual.</span>
+                        </label>
+                        <fieldset class="size-stock-fieldset">
+                            <legend>Talles y stock inicial</legend>
+                            <p class="field-hint">Marca los talles del producto. Puedes ajustar el stock más tarde.</p>
+                            <div class="size-stock-grid" id="size-stock-grid"></div>
+                        </fieldset>
+                        <div class="admin-form-actions">
+                            <button class="admin-primary-button" id="save-product" type="submit">Crear producto</button>
+                            <button class="admin-secondary-button" id="cancel-edit" type="button" hidden>Cancelar edición</button>
+                        </div>
+                        <p class="admin-message" id="product-message" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+
+                <section class="admin-panel admin-inventory-panel" aria-labelledby="inventory-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="eyebrow section-eyebrow">EXISTENCIAS</p>
+                            <h2 id="inventory-title">Inventario actual</h2>
+                        </div>
+                        <button class="admin-secondary-button" id="refresh-products" type="button">Actualizar</button>
+                    </div>
+                    <p class="admin-message" id="inventory-message" role="status" aria-live="polite"></p>
+                    <div class="admin-products" id="admin-products"></div>
+                </section>
+            </div>
+
+            <section class="admin-panel movements-panel" aria-labelledby="movements-title">
+                <div class="admin-panel-heading">
+                    <div>
+                        <p class="eyebrow section-eyebrow">AUDITORÍA</p>
+                        <h2 id="movements-title">Últimos movimientos</h2>
+                    </div>
+                    <button class="admin-secondary-button" id="refresh-movements" type="button">Actualizar</button>
+                </div>
+                <div class="movement-list" id="movement-list"></div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="brand footer-brand" href="index.html" aria-label="Los Olivos Indumentaria, inicio">
+            <span class="brand-name">Los Olivos</span>
+            <span class="brand-caption">Indumentaria</span>
+        </a>
+        <p>Administración de catálogo e inventario.</p>
+        <span class="footer-copy">© 2026 Los Olivos Indumentaria</span>
+    </footer>
+</body>
+</html>

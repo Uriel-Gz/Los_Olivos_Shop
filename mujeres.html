@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f7f2">
+    <title>Catálogo | Los Olivos Indumentaria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="js.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#catalogo-mujer">Ir al catálogo</a>
+
+    <div class="announcement-bar">
+        <p>Catálogo <span aria-hidden="true">·</span> Envíos y disponibilidad a confirmar</p>
+    </div>
+
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Los Olivos Indumentaria, inicio">
+            <span class="brand-name">Los Olivos</span>
+            <span class="brand-caption">Indumentaria</span>
+        </a>
+        <nav class="main-nav" aria-label="Navegación principal">
+            <a href="index.html">Inicio</a>
+            <a href="#catalogo-mujer" id="catalog-nav-category">Mujeres</a>
+        </nav>
+        <a class="header-contact" href="index.html" aria-label="Volver a la tienda">
+            <span>Volver</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 10H5m4 4-4-4 4-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>
+        </a>
+    </header>
+
+    <main>
+        <section class="women-hero" aria-labelledby="women-title">
+            <div class="women-hero-image">
+                <img id="catalog-hero-image" src="/assets/mujer-portada.jpg" alt="Prenda de la colección de Los Olivos Indumentaria" fetchpriority="high">
+            </div>
+            <div class="women-hero-copy">
+                <p class="eyebrow section-eyebrow" id="catalog-hero-label">Los Olivos Indumentaria / MUJERES</p>
+                <h1 id="women-title">Tu estilo, tu manera.</h1>
+                <p>Elegí prendas y talles disponibles.</p>
+                <a class="hero-link" href="#catalogo-mujer">Ver prendas <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></a>
+            </div>
+        </section>
+
+        <section class="women-shop section-wrap" id="catalogo-mujer" aria-labelledby="catalog-title">
+            <div class="women-section-heading">
+                <div>
+                    <p class="eyebrow section-eyebrow" id="catalog-section-label">SELECCIÓN MUJERES</p>
+                    <h2 id="catalog-title">Prendas de la colección</h2>
+                </div>
+                <p>Precios en pesos argentinos.<br>Disponibilidad sujeta a confirmación.</p>
+            </div>
+
+            <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Cargando productos...</p>
+
+            <div class="catalog-filters" aria-label="Filtros del catálogo">
+                <label>Ordenar por
+                    <select id="catalog-sort">
+                        <option value="">Destacados</option>
+                        <option value="name-asc">Nombre: A-Z</option>
+                        <option value="name-desc">Nombre: Z-A</option>
+                        <option value="price-asc">Precio: menor a mayor</option>
+                        <option value="price-desc">Precio: mayor a menor</option>
+                    </select>
+                </label>
+                <label>Color
+                    <select id="catalog-color"><option value="">Todos</option></select>
+                </label>
+                <label>Talle
+                    <select id="catalog-size"><option value="">Todos</option></select>
+                </label>
+            </div>
+
+            <div class="women-shop-layout">
+                <div class="women-product-grid" id="women-product-grid"></div>
+
+                <aside class="shopping-bag" aria-labelledby="bag-title">
+                    <div class="bag-heading">
+                        <div>
+                            <p class="eyebrow section-eyebrow">TU PEDIDO</p>
+                            <h2 id="bag-title">Bolsa <span id="bag-count">(0)</span></h2>
+                        </div>
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Zm4 0a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                    </div>
+                    <div class="bag-items" id="bag-items" aria-live="polite">
+                        <p class="bag-empty">Todavía no agregaste prendas.</p>
+                    </div>
+                    <div class="bag-total">
+                        <span>Total estimado</span>
+                        <strong id="bag-total">$0</strong>
+                    </div>
+                    <a class="checkout-button" id="checkout-button" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">Consultar pedido por WhatsApp</a>
+                    <p class="checkout-note">Se abrirá WhatsApp con el detalle de las prendas, colores, talles y cantidades. Al abrir la consulta, la bolsa se vaciará.</p>
+                    <p class="checkout-status" id="checkout-status" role="status" aria-live="polite"></p>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="brand footer-brand" href="index.html" aria-label="Los Olivos Indumentaria, inicio">
+            <span class="brand-name">Los Olivos</span>
+            <span class="brand-caption">Indumentaria</span>
+        </a>
+        <p>Prendas para usar a tu manera.</p>
+        <span class="footer-copy">© 2026 Los Olivos Indumentaria</span>
+    </footer>
+</body>
+</html>

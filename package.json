@@ -1,0 +1,20 @@
+{
+  "name": "ales-shop-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catálogo e inventario para Los Olivos Indumentaria",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "admin:password": "node scripts/hash-password.js",
+    "admin:setup": "node scripts/setup-admin.js"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.1",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "sql.js": "^1.13.0"
+  }
+}
