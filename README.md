@@ -4,7 +4,7 @@ Tienda estática servida por Node.js, con catálogo en SQLite, carga de imágene
 
 ## Requisitos
 
-- Node.js 18 o superior
+- Node.js 18 o superior para ejecutar el servidor local
 - npm
 
 ## Iniciar
@@ -33,4 +33,20 @@ La bolsa arma un mensaje con los productos elegidos, categorías, colores, talle
 
 ## Despliegue
 
-Antes de publicar en internet, usa HTTPS, define secretos únicos en variables de entorno, limita el acceso al panel y configura respaldos protegidos para `data/` y el almacenamiento externo de imágenes. Conserva `uploads/` mientras haya productos antiguos que dependan de esa carpeta. SQLite está pensado para una instancia pequeña; para varias instancias usa una base de datos de servidor.
+### Cloudflare Pages gratuito
+
+El proyecto incluye un adaptador Pages Functions para la API y una migración D1; no se despliega `server.js` en Pages. El catálogo estático queda en Pages y los productos e inventario se guardan en D1, por lo que sobreviven a los despliegues.
+
+1. Instala las dependencias con `npm install`; no hace falta instalar Wrangler ni Node 22.
+2. En el panel de Cloudflare, crea una base de datos D1 y ejecuta el contenido de `migrations/0001_init.sql` en su consola SQL.
+3. Si quieres importar la base local `data/shop.sqlite`, ejecuta `npm run d1:export` y ejecuta el SQL generado en `data/d1-import.sql` en la consola D1. Esto importa solo la base local; los datos que estén en Render deben descargarse por separado o volver a cargarse.
+4. Crea un proyecto Pages conectado al repositorio. Usa `npm run build:pages` como comando de compilación y `dist` como directorio de salida.
+5. En **Settings → Functions → D1 database bindings**, vincula la base como `DB`. Configura el binding en el entorno de producción (y también en Preview si vas a probar despliegues preliminares).
+6. Ejecuta `npm run admin:setup` para configurar la contraseña y generar un hash compatible con Cloudflare. En **Settings → Variables and Secrets**, define `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` y `SESSION_SECRET` usando los valores de `.env`; guarda el hash y el secreto como secretos y no los subas al repositorio. El hash está ligado a `SESSION_SECRET`: si cambias ese secreto, genera ambos valores de nuevo con `npm run admin:setup`.
+7. Despliega desde Pages y comprueba `https://<tu-sitio>/api/health`.
+
+El servidor local tradicional sigue disponible con `npm start` y usa `data/shop.sqlite`; no emula las Pages Functions ni la base D1.
+
+Las imágenes con enlaces HTTPS externos siguen funcionando. Los productos antiguos que usan rutas `/uploads/` necesitan que actualices sus imágenes a enlaces públicos HTTPS antes de migrar; Pages no conserva el directorio local `uploads/`.
+
+D1 y Workers tienen cuotas gratuitas sujetas a límites de uso que pueden cambiar. Mantén copias de seguridad de tus datos. Si prefieres ejecutar la versión actual sin adaptarla, requiere un servicio Node con almacenamiento persistente; GitHub Pages por sí solo no puede ejecutar la API ni el panel.

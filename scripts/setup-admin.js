@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+const { createPasswordHash } = require("./password-hash");
 
 if (!process.stdin.isTTY || !process.stdout.isTTY) {
 	console.error("Ejecuta este comando desde una terminal interactiva.");
@@ -32,13 +33,14 @@ stdin.on("data", (character) => {
 			process.exit(1);
 		}
 
-		const salt = crypto.randomBytes(16).toString("hex");
-		const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+		const existingSecret = envContents.match(/^SESSION_SECRET=(.*)$/m)?.[1];
+		const sessionSecret = process.env.SESSION_SECRET || existingSecret || crypto.randomBytes(48).toString("hex");
+		const passwordHash = createPasswordHash(password, sessionSecret);
 		password = "";
 		const values = {
 			ADMIN_USERNAME: username,
-			ADMIN_PASSWORD_HASH: `${salt}:${hash}`,
-			SESSION_SECRET: process.env.SESSION_SECRET || crypto.randomBytes(48).toString("hex"),
+			ADMIN_PASSWORD_HASH: passwordHash,
+			SESSION_SECRET: sessionSecret,
 	};
 		for (const [key, value] of Object.entries(values)) {
 			const line = `${key}=${value}`;

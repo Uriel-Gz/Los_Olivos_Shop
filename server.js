@@ -289,7 +289,17 @@ function requireAdmin(request, response, next) {
 	response.status(401).json({ error: "Inicia sesión para continuar." });
 }
 
-function verifyPassword(password, encodedHash) {
+function verifyPassword(password, encodedHash, secret) {
+	const [scheme, digest] = String(encodedHash || "").split("$");
+	if (scheme === "hmac-sha256" && /^[\da-f]{64}$/i.test(digest || "")) {
+		const actual = crypto.createHmac("sha256", secret)
+			.update("password:")
+			.update(password)
+			.digest();
+		const expected = Buffer.from(digest, "hex");
+		return crypto.timingSafeEqual(actual, expected);
+	}
+
 	const [salt, expectedHex] = String(encodedHash || "").split(":");
 	if (!salt || !/^[\da-f]{128}$/i.test(expectedHex || "")) return false;
 	const actual = crypto.scryptSync(password, salt, 64);
@@ -443,7 +453,8 @@ app.post("/api/admin/login", requireSameOrigin, loginLimiter, (request, response
 		return response.status(503).json({ error: "Configura las variables ADMIN_USERNAME y ADMIN_PASSWORD_HASH para habilitar el panel." });
 	}
 	const usernameMatches = typeof username === "string" && username === process.env.ADMIN_USERNAME;
-	const passwordMatches = typeof password === "string" && verifyPassword(password, process.env.ADMIN_PASSWORD_HASH);
+	const passwordMatches = typeof password === "string"
+		&& verifyPassword(password, process.env.ADMIN_PASSWORD_HASH, sessionSecret);
 	if (!usernameMatches || !passwordMatches) return response.status(401).json({ error: "Usuario o contraseña incorrectos." });
 	request.session = { admin: true, username: process.env.ADMIN_USERNAME };
 	response.json({ authenticated: true });

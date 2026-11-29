@@ -1,4 +1,6 @@
-const { randomBytes, scryptSync } = require("node:crypto");
+const { createPasswordHash } = require("./password-hash");
+const { randomBytes } = require("node:crypto");
+require("dotenv").config();
 
 if (!process.stdin.isTTY || !process.stdout.isTTY) {
 	console.error("Ejecuta este comando desde una terminal interactiva.");
@@ -27,9 +29,9 @@ stdin.on("data", (character) => {
 			process.exit(1);
 		}
 
-		const salt = randomBytes(16).toString("hex");
-		const hash = scryptSync(password, salt, 64).toString("hex");
-		console.log(`ADMIN_PASSWORD_HASH=${salt}:${hash}`);
+		const sessionSecret = process.env.SESSION_SECRET || randomBytes(48).toString("hex");
+		if (!process.env.SESSION_SECRET) console.log(`SESSION_SECRET=${sessionSecret}`);
+		console.log(`ADMIN_PASSWORD_HASH=${createPasswordHash(password, sessionSecret)}`);
 		password = "";
 		process.exit(0);
 	}
