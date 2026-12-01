@@ -17,17 +17,17 @@ const categoryHeroImages = {
 	hombre: "/assets/hombre-portada.jpg",
 	ninos: "/assets/ni%C3%B1o-portada.webp",
 	ninas: "/assets/ni%C3%B1a-portada.jpg",
-	unisex_ninos: "/assets/ni%C3%B1o-portada.webp",
+	unisex_ninos: "/assets/ni%C3%B1os-unisex-portada.png",
 	unisex_adultos: "/assets/unisex-portada.jpg",
 };
 const categoryPaths = {
-	"/mujeres.html": "mujer",
-	"/hombres.html": "hombre",
-	"/ninos.html": "ninos",
-	"/ninas.html": "ninas",
-	"/unisex.html": "unisex_adultos",
-	"/unisex-adultos.html": "unisex_adultos",
-	"/unisex-ninos.html": "unisex_ninos",
+	mujeres: "mujer",
+	hombres: "hombre",
+	ninos: "ninos",
+	ninas: "ninas",
+	unisex: "unisex_adultos",
+	"unisex-adultos": "unisex_adultos",
+	"unisex-ninos": "unisex_ninos",
 };
 const adultSizes = ["S", "M", "L", "XL", "XXL", "XXXL"];
 const childrenSizes = ["4", "6", "8", "10", "12", "14", "16"];
@@ -40,7 +40,8 @@ if (womenProductGrid) {
 	const sortFilter = document.querySelector("#catalog-sort");
 	const colorFilter = document.querySelector("#catalog-color");
 	const sizeFilter = document.querySelector("#catalog-size");
-	const category = new URLSearchParams(window.location.search).get("category") || categoryPaths[window.location.pathname];
+	const categoryPage = window.location.pathname.replace(/\/+$/, "").split("/").pop().replace(/\.html$/i, "");
+	const category = new URLSearchParams(window.location.search).get("category") || categoryPaths[categoryPage];
 	const categoryName = categoryNames[category];
 	const sizeOrder = ["ninos", "ninas", "unisex_ninos"].includes(category)
 		? [...childrenSizes, ...adultSizes]

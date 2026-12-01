@@ -250,6 +250,7 @@ const categoryCoverFiles = new Set([
 	"hombre-portada.jpg",
 	"niño-portada.webp",
 	"niña-portada.jpg",
+	"niños-unisex-portada.png",
 	"unisex-portada.jpg",
 ]);
 
@@ -258,8 +259,12 @@ for (const [url, filename] of Object.entries(pageFiles)) {
 }
 
 app.get("/assets/:filename", (request, response, next) => {
-	if (!/^OIP-\d+\.jpg$/.test(request.params.filename) && !categoryCoverFiles.has(request.params.filename)) return next();
-	response.sendFile(path.join(root, request.params.filename));
+	const { filename } = request.params;
+	if (/^OIP-\d+\.jpg$/.test(filename)) {
+		return response.sendFile(path.join(root, filename));
+	}
+	if (!categoryCoverFiles.has(filename)) return next();
+	response.sendFile(path.join(root, "assets", filename));
 });
 
 app.get("/uploads/:filename", (request, response, next) => {

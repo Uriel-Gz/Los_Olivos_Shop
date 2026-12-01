@@ -25,7 +25,7 @@ El comando de configuración pide la contraseña en la terminal, sin mostrarla, 
 
 Desde el panel se pueden crear, editar, publicar, archivar o eliminar definitivamente productos, pegar enlaces públicos HTTPS a imágenes alojadas en un servicio externo (por ejemplo, Cloudflare R2), asignarlos a una de las seis categorías (mujer, hombre, niños, niñas, unisex niños o unisex adultos), configurar colores y talles de S a XXXL. En los catálogos se puede elegir color y talle, filtrar por color y talle, y ordenar por nombre o precio. También se pueden registrar reposiciones, ventas presenciales y ajustes. Cada cambio de existencias queda en el historial.
 
-La base SQLite se guarda en `data/shop.sqlite`. Las imágenes nuevas se sirven desde el almacenamiento externo indicado por sus enlaces. Los productos antiguos que todavía usan `/uploads/` requieren conservar ese directorio hasta migrar sus imágenes.
+La base SQLite se guarda en `data/shop.sqlite`. Las portadas fijas del sitio están en `assets/` y se incluyen al compilar. Las imágenes nuevas de productos se sirven desde el almacenamiento externo indicado por sus enlaces. Los productos antiguos que todavía usan `/uploads/` requieren conservar ese directorio hasta migrar sus imágenes.
 
 ## Consultas de compra por WhatsApp
 

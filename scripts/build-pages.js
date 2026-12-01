@@ -16,14 +16,6 @@ const pages = [
 	"style.css",
 	"js.js",
 ];
-const images = [
-	"hombre-portada.jpg",
-	"mujer-portada.jpg",
-	"niña-portada.jpg",
-	"niño-portada.webp",
-	"unisex-portada.jpg",
-];
-
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(path.join(output, "assets"), { recursive: true });
 
@@ -35,9 +27,7 @@ for (const filename of ["unisex-adultos.html", "unisex-ninos.html"]) {
 	fs.copyFileSync(path.join(root, "unisex.html"), path.join(output, filename));
 }
 
-for (const filename of images) {
-	fs.copyFileSync(path.join(root, filename), path.join(output, "assets", filename));
-}
+fs.cpSync(path.join(root, "assets"), path.join(output, "assets"), { recursive: true });
 
 fs.writeFileSync(path.join(output, "_headers"), [
 	"/*",
