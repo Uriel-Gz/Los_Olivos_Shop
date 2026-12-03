@@ -246,6 +246,7 @@ const pageFiles = {
 	"/admin.js": "admin.js",
 };
 const categoryCoverFiles = new Set([
+	"Los_o_ico.ico",
 	"mujer-portada.jpg",
 	"hombre-portada.jpg",
 	"niño-portada.webp",
